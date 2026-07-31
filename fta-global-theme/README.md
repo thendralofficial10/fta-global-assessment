@@ -1,29 +1,30 @@
 # FTA Global — Home Page (Custom WordPress Theme)
 
 Custom WordPress theme built for the CMS Web Developer technical assessment.
-Converted from an approved static HTML/CSS/JS layout (`fta-global.php`) into a
-proper WordPress template structure, with technical SEO, performance, and
-accessibility improvements layered on top — output is visually identical to
-the source layout.
+Converted from an approved static HTML/CSS/JS layout into a proper WordPress
+template structure, with technical SEO, performance, and accessibility
+improvements layered on top — output is visually identical to the source layout.
+
+**Live local test environment:** `http://localhost/fta-global-assesement/`
+**GitHub repository:** https://github.com/thendralofficial10/fta-global-assessment
 
 ## 1. Project Setup Instructions
 
-1. Copy the `fta-global` folder into `wp-content/themes/`.
+1. Copy the `fta-global-theme` folder into `wp-content/themes/`.
 2. In WordPress Admin → **Appearance → Themes**, activate **FTA Global**.
-3. In **Settings → Reading**, set "Your homepage displays" to **A static page**
-   and choose (or create) a page titled "Home" — `front-page.php` will render
-   it automatically regardless of page content, so any page works.
-4. (Optional) Install and activate the **Elementor** plugin if you want the
-   ability to edit content sections visually going forward — the theme does
-   not require it; the Home page renders correctly with it inactive.
+3. `front-page.php` renders automatically at the site root regardless of the
+   "Settings → Reading" configuration, since WordPress treats `front-page.php`
+   as the highest-priority template for the home URL.
+4. In **Settings → General**, set the Site Title to
+   `FTA Global | Search Engineering™ Company for AI Era` so the SEO title tag
+   (via `add_theme_support('title-tag')`) renders correctly.
 5. Go to **Appearance → Menus** and assign a menu to the "Primary Menu",
    "Footer: Industries", "Footer: Solutions", "Footer: Resources", and
    "Footer: Company" locations if you want the nav/footer to become
    CMS-editable (see Assumptions below — they currently render as static
    markup for pixel parity with the approved design).
-6. Upload the site's images to **Media Library** and swap them into
-   `front-page.php` / `header.php` / `footer.php` in place of the CDN URLs
-   (see Assumptions).
+6. To import the included database (`ftaglobal.sql`) into a fresh install,
+   use phpMyAdmin → Import, or `wp db import ftaglobal.sql` via WP-CLI.
 
 ## 2. Technologies Used
 
@@ -37,6 +38,8 @@ the source layout.
 - Infinite Marquee (logo strip)
 - Google Fonts — Inter (preconnected)
 - JSON-LD structured data (Breadcrumb + FAQ schema)
+- XAMPP (local Apache/MySQL/PHP environment used for testing, DB export,
+  and Lighthouse audits)
 
 ## 3. What Changed From the Static File
 
@@ -56,48 +59,78 @@ the source layout.
   `functions.php` (`footer-industries`, `footer-solutions`,
   `footer-resources`, `footer-company`) if the client wants them
   CMS-editable later.
+- FAQ schema (JSON-LD) expanded from a 2-question placeholder to 5 questions
+  grounded in the Home page's actual content (Search Engineering™, the
+  Marketing OS / Six Hubs, FTA.visibility, enterprise client scope, and the
+  free Tools & Frameworks).
 
-## 4. Assumptions
+## 4. Lighthouse Audit Results
 
-- Image URLs still point to the original CDN
+Audited locally via XAMPP (`http://localhost/fta-global-assesement/`) using
+Chrome DevTools → Lighthouse. Screenshots included in `/lighthouse-reports/`.
+
+| Category        | Mobile | Desktop |
+|------------------|--------|---------|
+| Performance      | 66     | 97      |
+| Accessibility    | 100    | 100     |
+| Best Practices   | 96     | 73      |
+| SEO              | 100    | 100     |
+
+**Notes on the scores:**
+- **SEO (100/100 both)** and **Accessibility (100/100 both)** reflect the
+  semantic markup, heading hierarchy, image alt text, ARIA states on
+  interactive nav/tab elements, and structured data implemented in this build.
+- **Mobile Performance (66)** is primarily impacted by LCP (4.6s) and FCP
+  (4.2s), driven by images and video still being served from the reference
+  site's CDN (`cdn.prod.website-files.com`) rather than the local WordPress
+  Media Library — see Assumptions.
+- **Desktop Best Practices (73)** is likely related to third-party origin
+  usage (CDN-hosted media/scripts) flagged by Lighthouse; not fully
+  root-caused within the assessment time window.
+- Localhost scores are typically better than production would be (no real
+  network latency/DNS lookup for same-origin assets), though CDN-hosted
+  assets still incur real network cost even when tested locally.
+
+## 5. Assumptions
+
+- Image and video URLs still point to the original reference-site CDN
   (`cdn.prod.website-files.com`) rather than the WordPress Media Library,
-  since re-hosting every image requires a live server with internet access.
-  In a live environment, each `<img>` src should be replaced with a Media
-  Library URL (or `wp_get_attachment_image()`), per the assessment's
-  "media file upload" expectation.
-- No CMS/database was available in this build environment to generate a
-  live `.sql` export or a real Lighthouse run — see Deliverables Not
-  Included below.
-- FAQ schema content is placeholder (2 sample Q&As) since the reference
-  page has no visible FAQ section to source real questions from — swap in
-  real FAQ content once supplied.
-- The Home page is treated as `front-page.php`, which WordPress will use
-  automatically once "A static page" is selected under Settings → Reading,
-  regardless of which page is assigned.
+  due to time constraints within the assessment window. In a production
+  build, each `<img>`/`<video>` src should be replaced with a Media Library
+  URL (or `wp_get_attachment_image()`) — the downloadable asset list and
+  local folder structure for this migration is documented separately.
+- A small subset of images (footer graphic, six-hubs animation, testimonial
+  photos, tools icons) were already migrated to local `assets/images/` as a
+  starting point for this migration.
+- The Home page is treated as `front-page.php`, which WordPress renders
+  automatically at the site root independent of the "Settings → Reading"
+  configuration.
+- FAQ schema content is written to match the Home page's own sections
+  (Marketing OS, Six Hubs, FTA.visibility, Tools & Frameworks) since the
+  reference page has no dedicated, visible FAQ block to source questions
+  from verbatim. For full best-practice alignment (and Google rich-result
+  eligibility), this schema should ideally be paired with a matching
+  *visible* FAQ accordion on the page in a future iteration.
 
-## 5. Challenges Faced
+## 6. Challenges Faced
 
 - The original static file's hamburger button had CSS to appear on mobile
   but no JavaScript to actually open the menu — this was a functional gap
   against the "Responsive navigation" requirement, so a toggle handler,
   keyboard accessibility, and `aria-expanded` state were added.
-- Splitting a 1,750-line single-file static page into the WordPress
-  template hierarchy without breaking any markup required verifying tag
-  balance (div open/close counts) across the resulting `header.php`,
-  `front-page.php`, and `footer.php` to confirm zero content loss during
-  the split.
+- Splitting a single-file static page into the WordPress template hierarchy
+  without breaking any markup required verifying tag balance (div open/close
+  counts) across the resulting `header.php`, `front-page.php`, and
+  `footer.php` to confirm zero content loss during the split.
+- Balancing full CDN-to-local image migration (93 references, 36 unique
+  files) against the assessment's time limit — prioritised functional
+  completeness, SEO, and accessibility over full asset rehosting, and
+  documented the trade-off transparently rather than leaving it unstated.
 
-## 6. Deliverables Not Included in This Package
+## 7. Deliverables Included
 
-The following require a live WordPress + MySQL server and a browser with
-Chrome DevTools, which were not available in the build environment used to
-produce this theme:
-
-- **Database export (.sql)** — generate via phpMyAdmin/WP-CLI
-  (`wp db export`) after activating the theme and adding real content.
-- **Lighthouse report screenshots (Desktop + Mobile)** — run via Chrome
-  DevTools → Lighthouse tab, or `npx lighthouse <url> --view`, once the
-  site is live.
-- **GitHub repository** — push this `fta-global` folder to a new repo with
-  incremental, meaningful commits (e.g. "Add header template", "Enqueue
-  assets", "Add SEO meta + schema", "Add lazy loading + mobile nav fix").
+- ✅ GitHub repository (this repo)
+- ✅ WordPress theme files (`fta-global-theme/`)
+- ✅ Database export — `ftaglobal.sql`
+- ✅ Lighthouse report screenshots (Desktop + Mobile) — `lighthouse-reports/`
+- ✅ This README
